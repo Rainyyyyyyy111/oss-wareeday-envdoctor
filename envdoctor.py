@@ -106,7 +106,14 @@ def main():
     parser.add_argument("--version", action=_ShowVersion, nargs=0,
                         help="show the EnvDoctor version and exit")
     commands = parser.add_subparsers(required=True)
-    check = commands.add_parser("check", help="validate required keys and types")
+    check = commands.add_parser(
+        "check", help="validate required keys and types",
+        description=(
+            "Every entry must parse and have a valid key name, even if the key "
+            "is absent from the template. Extra keys in the environment file "
+            "are ignored during comparison and may repeat."
+        ),
+    )
     check.add_argument("--example", default=".env.example",
                        help="template path (default: .env.example), or - for stdin")
     check.add_argument("--env", type=Path, default=Path(".env"))
