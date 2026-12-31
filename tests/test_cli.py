@@ -181,6 +181,34 @@ class CheckTests(unittest.TestCase):
         self.check('PORT=80\nTOKEN="  hi  "', 0, "OK")
         self.check('PORT=80\nTOKEN=   ', 1, "empty")
 
+    def test_whitespace_only_values_follow_literal_string_policy(self):
+        cases = (
+            ('"   "', 0, "OK"),
+            ("'\t'", 0, "OK"),
+            ('"\t"', 0, "OK"),
+            ('""', 1, "empty"),
+            ("   ", 1, "empty"),
+            ("\t", 1, "empty"),
+        )
+        for config in ("", '[types]\nTOKEN="string"\n'):
+            for value, code, status in cases:
+                with self.subTest(config=config, value=value):
+                    output = self.check(f"TOKEN={value}\n", code, status,
+                                        config=config, template="TOKEN=\n")
+                    self.assertEqual(output, f"{'TOKEN':<20} {status}\n")
+
+        for kind, status in (
+            ("integer", "expected an integer"),
+            ("boolean", "expected a boolean"),
+            ("port", "expected a port from 1 to 65535"),
+        ):
+            for value in ('"   "', "'\t'"):
+                with self.subTest(kind=kind, value=value):
+                    output = self.check(f"TOKEN={value}\n", 1, status,
+                                        config=f'[types]\nTOKEN="{kind}"\n',
+                                        template="TOKEN=\n")
+                    self.assertEqual(output, f"{'TOKEN':<20} {status}\n")
+
     def test_quoted_multiline_value_with_trailing_comment(self):
         output = self.check('TOKEN="private123\n# still part of the value" # comment\nPORT=80\n',
                             0, "OK")
