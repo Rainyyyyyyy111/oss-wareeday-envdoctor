@@ -36,6 +36,11 @@ Every rule must reference a template key. Strings are the default.
 Integers allow a sign and decimal digits. Booleans accept true, false,
 1 and 0 regardless of case. Ports (`PORT = "port"`) are plain digits from 1 to
 65535. Unquoted surrounding whitespace is trimmed; spaces inside quotes are kept.
+A string containing only quoted spaces or tabs (for example `TOKEN="   "`)
+is therefore non-empty and reports `OK` (exit 0 when all other checks pass).
+An unquoted whitespace-only value or `TOKEN=""` reports `empty` (exit 1).
+Non-empty whitespace still has to satisfy any configured integer, boolean or
+port rule; it is not a valid value for those types.
 Extra keys are ignored during comparison. Both files must have unique
 ASCII identifiers (letters, digits and underscores, with no leading digit).
 Quotes, comments and export follow python-dotenv syntax. Values are literal,
