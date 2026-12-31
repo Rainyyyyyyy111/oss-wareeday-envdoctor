@@ -140,7 +140,13 @@ def main():
         print(f"{source}: {error}", file=sys.stderr)
         return 2
 
-    results = {key: status(values.get(key), rules.get(key)) for key in template}
+    folded_keys = {key.casefold() for key in values}
+    results = {}
+    for key in template:
+        if key not in values and key.casefold() in folded_keys:
+            results[key] = "key case mismatch"
+        else:
+            results[key] = status(values.get(key), rules.get(key))
     try:
         if args.json:
             print(json.dumps(results))
